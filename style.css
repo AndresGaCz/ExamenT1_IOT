@@ -1,0 +1,125 @@
+/* style.css */
+
+/* --- 1. CONFIGURACIÓN GLOBAL Y NUEVA PALETA DE COLORES --- */
+
+/* Importamos las nuevas tipografías desde Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Source+Sans+Pro:wght@400;600&display=swap');
+
+/* Definimos nuestra paleta de colores y fuentes en variables para usarlas fácilmente */
+:root {
+    --color-primario: #3a506b;      /* Un azul profundo y sereno */
+    --color-secundario: #4b6a8a;   /* Un azul ligeramente más claro para fondos */
+    --color-acento: #e8a87c;        /* Un tono cálido (como durazno/oro) para acentos */
+    --color-fondo: #f7f9fb;        /* Un gris muy claro para el fondo general */
+    --color-texto: #333;           /* Color de texto principal */
+    --color-exito: #4caf50;        /* Un verde más agradable */
+    --color-peligro: #f44336;       /* Un rojo más suave */
+    --sombra-suave: 0 4px 15px rgba(0, 0, 0, 0.08); /* Sombra sutil */
+    
+    --fuente-titulos: 'Poppins', sans-serif;
+    --fuente-cuerpo: 'Source Sans Pro', sans-serif;
+}
+
+/* Aplicamos estilos base al cuerpo de la página */
+body {
+    background-color: var(--color-fondo);
+    font-family: var(--fuente-cuerpo);
+    color: var(--color-texto);
+}
+
+/* --- 2. MEJORAS EN COMPONENTES DE BOOTSTRAP --- */
+
+/* Mejoramos el Navbar */
+.navbar {
+    box-shadow: var(--sombra-suave);
+}
+.navbar-dark {
+    background-color: var(--color-primario) !important;
+}
+
+/* Estilo de las tarjetas (Cards) - el cambio más importante */
+.card {
+    border: none; /* Quitamos los bordes */
+    border-radius: 12px; /* Bordes más redondeados */
+    box-shadow: var(--sombra-suave);
+    transition: all 0.3s ease;
+    overflow: hidden; /* Para que los encabezados se ajusten a los bordes redondeados */
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    font-family: var(--fuente-titulos);
+    font-weight: 500;
+    border-bottom: 1px solid #eee;
+    background-color: #fff;
+}
+
+/* Botones con un toque más moderno */
+.btn-primary {
+    background-color: var(--color-primario);
+    border: none;
+    transition: background-color 0.2s ease;
+}
+.btn-primary:hover {
+    background-color: var(--color-secundario);
+}
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* Badges de estado con los nuevos colores */
+.status-badge.bg-success {
+    background-color: var(--color-exito) !important;
+}
+.status-badge.bg-danger {
+    background-color: var(--color-peligro) !important;
+}
+
+/* --- 3. DISEÑO ESPECÍFICO PARA LA VISTA DE USUARIO (index.html) --- */
+
+/* Mejoramos la lista de mesas y casilleros */
+.mesa-item, .casillero-item {
+    border-left: 5px solid #ddd; /* Borde gris por defecto */
+    padding-left: 10px;
+}
+
+/* Borde de color según el estado (más visual que el badge) */
+.mesa-item .bg-success, .casillero-item .bg-success {
+    border-left-color: var(--color-exito);
+}
+.mesa-item .bg-danger, .casillero-item .bg-danger {
+    border-left-color: var(--color-peligro);
+}
+
+/* Encabezados de sección con el color de acento */
+#mesas-container ~ .card .card-header, 
+#casilleros-container ~ .card .card-header,
+.card-header.bg-warning { /* Afecta "Acceder a Casillero" */
+    background-color: var(--color-acento);
+    color: #fff;
+    border-bottom: none;
+}
+
+/* --- 4. DISEÑO ESPECÍFICO PARA LA VISTA DE ADMINISTRADOR (admin.html) --- */
+
+/* Mejoramos las pestañas de navegación */
+.nav-tabs .nav-link {
+    color: var(--color-secundario);
+    font-family: var(--fuente-titulos);
+    font-weight: 500;
+}
+.nav-tabs .nav-link.active {
+    color: var(--color-primario);
+    border-color: var(--color-primario) !important;
+    border-bottom-width: 3px;
+}
+
+/* Cambiamos los colores de los encabezados de las tarjetas del admin */
+.card-header.bg-success { background-color: var(--color-exito) !important; }
+.card-header.bg-info { background-color: var(--color-secundario) !important; }
+.card-header.bg-dark { background-color: var(--color-primario) !important; }

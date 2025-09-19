@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Inteligente - Administrador</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15); border: none; border-radius: 0.5rem; }
+        .status-badge { font-size: 0.8rem; padding: 0.35rem 0.65rem; }
+        .mesa-item:hover, .casillero-item:hover { transform: translateY(-2px); box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15); }
+        .alert-noise { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+    </style>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <script>
+        // Si el usuario no está autenticado, lo redirige al login.
+        if (sessionStorage.getItem('authenticated') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="bi bi-book"></i> Biblioteca Inteligente - Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Vista Usuario</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="admin.html">Vista Administrador</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="logout-button" style="cursor: pointer;">Cerrar Sesión</a>
+                    </li>
+                    </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="monitor-tab" data-bs-toggle="tab" data-bs-target="#monitor" type="button" role="tab">Monitor</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="devices-tab" data-bs-toggle="tab" data-bs-target="#devices" type="button" role="tab">Dispositivos</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="casilleros-tab" data-bs-toggle="tab" data-bs-target="#casilleros" type="button" role="tab">Casilleros</button>
+            </li>
+        </ul>
+        
+        <div class="tab-content mt-3" id="adminTabsContent">
+            <div class="tab-pane fade show active" id="monitor" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header bg-success text-white">
+                                <h5><i class="bi bi-table"></i> Ocupación de Mesas</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="ocupacionMesasChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5><i class="bi bi-bar-chart"></i> Nivel de Ruido</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="nivelRuidoChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5><i class="bi bi-clock-history"></i> Últimos Registros</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Dispositivo</th>
+                                        <th>Tipo</th>
+                                        <th>Valor</th>
+                                        <th>Fecha/Hora</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-registros">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="devices" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4>Gestión de Dispositivos</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalDispositivo" onclick="nuevoDispositivo()">
+                        <i class="bi bi-plus-circle"></i> Agregar Dispositivo
+                    </button>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Tipo</th>
+                                <th>Estado</th>
+                                <th>Ubicación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-dispositivos">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="casilleros" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4>Gestión de Casilleros</h4>
+                    <button class="btn btn-primary" id="btn-generar-clave">
+                        <i class="bi bi-key"></i> Generar Clave para Casillero
+                    </button>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <select class="form-select" id="select-casillero">
+                            <option selected>Seleccionar casillero...</option>
+                            </select>
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" class="form-control" id="clave-generada" placeholder="Clave generada" readonly>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-success w-100" id="btn-asignar-clave">Asignar Clave</button>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Estado</th>
+                                <th>Clave</th>
+                                <th>Usuario</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-casilleros-admin">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalDispositivo" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalDispositivoTitle">Agregar Dispositivo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formDispositivo">
+                        <input type="hidden" id="dispositivoId">
+                        <div class="mb-3">
+                            <label for="nombreDispositivo" class="form-label">Nombre</label>
+                            <input type="text" class="form-control" id="nombreDispositivo" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tipoDispositivo" class="form-label">Tipo</label>
+                            <select class="form-select" id="tipoDispositivo" required>
+                                <option value="">Seleccionar tipo...</option>
+                                <option value="mesa">Mesa</option>
+                                <option value="casillero">Casillero</option>
+                                <option value="ruido">Sensor de Ruido</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ubicacionDispositivo" class="form-label">Ubicación</label>
+                            <input type="text" class="form-control" id="ubicacionDispositivo" required>
+                        </div>
+                        <div class="mb-3" id="numero-casillero-container" style="display: none;">
+                            <label for="numeroDispositivo" class="form-label">Número de Casillero</label>
+                            <input type="text" class="form-control" id="numeroDispositivo">
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="activoDispositivo" checked>
+                            <label class="form-check-label" for="activoDispositivo">Activo</label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnGuardarDispositivo">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // URLs de MockAPI (la de tus dispositivos y logs)
+        const API_URL = 'https://68c711c0442c663bd028b166.mockapi.io';
+        const DEVICES_URL = `${API_URL}/devices`;
+        const LOGS_URL = `${API_URL}/logs`;
+
+        // Estado global de la aplicación
+        let adminState = { devices: [], logs: [] };
+
+        // Elementos DOM
+        const tablaDispositivos = document.getElementById('tabla-dispositivos');
+        const tablaCasillerosAdmin = document.getElementById('tabla-casilleros-admin');
+        const tablaRegistros = document.getElementById('tabla-registros');
+        const selectCasillero = document.getElementById('select-casillero');
+        const claveGenerada = document.getElementById('clave-generada');
+        const btnGenerarClave = document.getElementById('btn-generar-clave');
+        const btnAsignarClave = document.getElementById('btn-asignar-clave');
+        const btnGuardarDispositivo = document.getElementById('btnGuardarDispositivo');
+        const tipoDispositivoSelect = document.getElementById('tipoDispositivo');
+        const numeroCasilleroContainer = document.getElementById('numero-casillero-container');
+        const modalDispositivoTitle = document.getElementById('modalDispositivoTitle');
+        // ========= NUEVA REFERENCIA AL BOTÓN DE LOGOUT =========
+        const logoutButton = document.getElementById('logout-button');
+        // =======================================================
+
+        // Gráficos
+        let ocupacionMesasChart = null;
+        let nivelRuidoChart = null;
+
+        // Inicializar la aplicación de administración
+        document.addEventListener('DOMContentLoaded', () => {
+            cargarDatosAdmin();
+            setInterval(cargarDatosAdmin, 2000); // Actualizar cada 2 segundos
+            
+            // ========= NUEVO EVENT LISTENER PARA EL LOGOUT =========
+            logoutButton.addEventListener('click', () => {
+                sessionStorage.removeItem('authenticated');
+                window.location.href = 'login.html';
+            });
+            // =======================================================
+            
+            // Event listeners existentes
+            btnGenerarClave.addEventListener('click', generarClave);
+            btnAsignarClave.addEventListener('click', asignarClave);
+            btnGuardarDispositivo.addEventListener('click', guardarDispositivo);
+            tipoDispositivoSelect.addEventListener('change', toggleNumeroCasilleroField);
+            
+            // Inicializar gráficos
+            inicializarGraficos();
+        });
+
+        /*
+        
+        El resto del JavaScript (funciones como cargarDatosAdmin, renderizarDispositivos,
+        guardarDispositivo, etc.) permanece exactamente igual. No es necesario modificarlo.
+        
+        */
+        
+        function nuevoDispositivo(){document.getElementById("dispositivoId").value="",document.getElementById("nombreDispositivo").value="",document.getElementById("tipoDispositivo").value="",document.getElementById("ubicacionDispositivo").value="",document.getElementById("numeroDispositivo").value="",document.getElementById("activoDispositivo").checked=!0,numeroCasilleroContainer.style.display="none",modalDispositivoTitle.textContent="Agregar Dispositivo"}function toggleNumeroCasilleroField(){const e=tipoDispositivoSelect.value;numeroCasilleroContainer.style.display="casillero"===e?"block":"none"}async function cargarDatosAdmin(){try{await Promise.all([cargarDispositivos(),cargarRegistros()]),renderizarDispositivos(),renderizarCasillerosAdmin(),renderizarRegistros(),actualizarGraficos(),actualizarSelectCasilleros(),verificarAlertaRuido()}catch(e){console.error("Error al cargar datos de administración:",e)}}async function cargarDispositivos(){try{const e=await fetch(DEVICES_URL);if(!e.ok)throw new Error(`Error HTTP: ${e.status}`);const t=await e.json();adminState.devices=t}catch(e){console.error("Error al cargar dispositivos:",e),alert("Error al cargar los dispositivos. Verifica la conexión.")}}async function cargarRegistros(){try{const e=await fetch(LOGS_URL);if(!e.ok)throw new Error(`Error HTTP: ${e.status}`);const t=await e.json();adminState.logs=t.sort(((e,t)=>new Date(t.timestamp)-new Date(e.timestamp)))}catch(e){console.error("Error al cargar registros:",e),adminState.logs=[]}}
+        function renderizarDispositivos(){tablaDispositivos.innerHTML="",0===adminState.devices.length?tablaDispositivos.innerHTML=`\n                    <tr>\n                        <td colspan="5" class="text-center text-muted">No hay dispositivos registrados</td>\n                    </tr>\n                `:adminState.devices.forEach((e=>{const t=e.activo?"bg-success":"bg-secondary",o=e.activo?"Activo":"Inactivo",i=document.createElement("tr");i.innerHTML=`\n                    <td>${e.nombre}</td>\n                    <td>${e.tipo}</td>\n                    <td><span class="badge ${t}">${o}</span></td>\n                    <td>${e.ubicacion}</td>\n                    <td>\n                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editarDispositivo('${e.id}')">\n                            <i class="bi bi-pencil"></i>\n                        </button>\n                        <button class="btn btn-sm btn-outline-danger" onclick="eliminarDispositivo('${e.id}')">\n                            <i class="bi bi-trash"></i>\n                        </button>\n                    </td>\n                `,tablaDispositivos.appendChild(i)}))}
+        function renderizarCasillerosAdmin(){tablaCasillerosAdmin.innerHTML="";const e=adminState.devices.filter((e=>"casillero"===e.tipo));0===e.length?tablaCasillerosAdmin.innerHTML=`\n                    <tr>\n                        <td colspan="5" class="text-center text-muted">No hay casilleros registrados</td>\n                    </tr>\n                `:e.forEach((e=>{const t="ocupado"===e.estado?"bg-danger":"bg-success",o="ocupado"===e.estado?"Ocupado":"Disponible",i=document.createElement("tr");i.innerHTML=`\n                    <td>${e.numero||"N/A"}</td>\n                    <td><span class="badge ${t}">${o}</span></td>\n                    <td>${e.clave||"N/A"}</td>\n                    <td>${e.usuario||"N/A"}</td>\n                    <td>\n                        <button class="btn btn-sm btn-outline-success me-1" onclick="abrirCasillero('${e.id}')">\n                            <i class="bi bi-unlock"></i>\n                        </button>\n                        <button class="btn btn-sm btn-outline-warning" onclick="liberarCasillero('${e.id}')">\n                            <i class="bi bi-arrow-repeat"></i>\n                        </button>\n                    </td>\n                `,tablaCasillerosAdmin.appendChild(i)}))}
+        function renderizarRegistros(){tablaRegistros.innerHTML="",0===adminState.logs.length?tablaRegistros.innerHTML=`\n                    <tr>\n                        <td colspan="4" class="text-center text-muted">No hay registros disponibles</td>\n                    </tr>\n                `:adminState.logs.slice(0,10).forEach((e=>{const t=adminState.devices.find((t=>t.id===e.deviceId)),o=t?t.nombre:`Dispositivo ${e.deviceId}`,i=new Date(e.timestamp),d=`${i.toLocaleDateString()} ${i.toLocaleTimeString()}`;let a="";a="estado"===e.tipo?'<i class="bi bi-arrow-repeat"></i>':"medicion"===e.tipo?'<i class="bi bi-graph-up"></i>':"acceso"===e.tipo?'<i class="bi bi-unlock"></i>':"asignacion"===e.tipo?'<i class="bi bi-key"></i>':'<i class="bi bi-info-circle"></i>';const n=document.createElement("tr");n.innerHTML=`\n                    <td>${a} ${o}</td>\n                    <td><span class="badge bg-secondary">${e.tipo}</span></td>\n                    <td>${e.valor}</td>\n                    <td>${d}</td>\n                `,tablaRegistros.appendChild(n)}))}
+        function actualizarSelectCasilleros(){selectCasillero.innerHTML="<option selected>Seleccionar casillero...</option>";adminState.devices.filter((e=>"casillero"===e.tipo&&"libre"===e.estado)).forEach((e=>{const t=document.createElement("option");t.value=e.id,t.textContent=`Casillero ${e.numero}`,selectCasillero.appendChild(t)}))}function generarClave(){const e="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";let t="";for(let o=0;o<6;o++)t+=e.charAt(Math.floor(Math.random()*e.length));claveGenerada.value=t}
+        async function asignarClave(){const e=selectCasillero.value,t=claveGenerada.value;if(!e||"Seleccionar casillero..."===e)return alert("Por favor, seleccione un casillero");if(!t)return alert("Por favor, genere una clave primero");try{const o=await fetch(`${DEVICES_URL}/${e}`);if(!o.ok)throw new Error(`Error HTTP: ${o.status}`);const i=await o.json(),d=prompt("Ingrese el nombre del usuario:");if(!d)return alert("Debe ingresar un nombre de usuario");const a={...i,estado:"ocupado",clave:t,usuario:d},n=await fetch(`${DEVICES_URL}/${e}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(a)});if(!n.ok)throw new Error(`Error HTTP: ${n.status}`);await fetch(LOGS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:e,tipo:"asignacion",valor:`Clave ${t} asignada a usuario ${d}`,timestamp:(new Date).toISOString()})}),alert(`Clave ${t} asignada al casillero ${i.numero} para el usuario ${d}`),selectCasillero.selectedIndex=0,claveGenerada.value="",cargarDatosAdmin()}catch(e){console.error("Error al asignar clave:",e),alert("Error al asignar la clave")}}
+        async function abrirCasillero(e){try{const t=await fetch(`${DEVICES_URL}/${e}`);if(!t.ok)throw new Error(`Error HTTP: ${t.status}`);const o=await t.json();alert(`Casillero ${o.numero} abierto`),await fetch(LOGS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:e,tipo:"acceso",valor:"Casillero abierto por administrador",timestamp:(new Date).toISOString()})})}catch(e){console.error("Error al abrir casillero:",e),alert("Error al abrir el casillero")}}
+        async function liberarCasillero(e){try{const t=await fetch(`${DEVICES_URL}/${e}`);if(!t.ok)throw new Error(`Error HTTP: ${t.status}`);const o=await t.json(),i={...o,estado:"libre",clave:null,usuario:null},d=await fetch(`${DEVICES_URL}/${e}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(i)});if(!d.ok)throw new Error(`Error HTTP: ${d.status}`);await fetch(LOGS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:e,tipo:"liberacion",valor:"Casillero liberado por administrador",timestamp:(new Date).toISOString()})}),alert(`Casillero ${o.numero} liberado`),cargarDatosAdmin()}catch(e){console.error("Error al liberar casillero:",e),alert("Error al liberar el casillero")}}
+        function inicializarGraficos(){const e=document.getElementById("ocupacionMesasChart").getContext("2d");ocupacionMesasChart=new Chart(e,{type:"doughnut",data:{labels:["Ocupadas","Disponibles"],datasets:[{data:[0,0],backgroundColor:["#dc3545","#198754"]}]},options:{responsive:!0,plugins:{legend:{position:"top"},title:{display:!0,text:"Ocupación de Mesas"}}}});const t=document.getElementById("nivelRuidoChart").getContext("2d");nivelRuidoChart=new Chart(t,{type:"line",data:{labels:[],datasets:[{label:"Nivel de Ruido (dB)",data:[],borderColor:"#0dcaf0",tension:.1,fill:!1}]},options:{responsive:!0,scales:{y:{beginAtZero:!0,suggestedMax:100}},plugins:{legend:{position:"top"},title:{display:!0,text:"Nivel de Ruido en Tiempo Real"}}}})}
+        function actualizarGraficos(){const e=adminState.devices.filter((e=>"mesa"===e.tipo&&"ocupada"===e.estado)).length,t=adminState.devices.filter((e=>"mesa"===e.tipo&&"libre"===e.estado)).length;ocupacionMesasChart.data.datasets[0].data=[e,t],ocupacionMesasChart.update();const o=adminState.logs.filter((e=>"medicion"===e.tipo)).slice(0,10).reverse();nivelRuidoChart.data.labels=o.map((e=>(new Date(e.timestamp)).toLocaleTimeString())),nivelRuidoChart.data.datasets[0].data=o.map((e=>parseFloat(e.valor))),nivelRuidoChart.update()}
+        function verificarAlertaRuido(){const e=adminState.logs.filter((e=>"medicion"===e.tipo));if(e.length>0){const t=parseFloat(e[0].valor);if(t>70&&!document.getElementById("alerta-ruido")){const e=document.createElement("div");e.id="alerta-ruido",e.className="alert alert-danger alert-noise position-fixed top-0 end-0 m-3",e.style.zIndex="1050",e.innerHTML=`\n                            <h4 class="alert-heading"><i class="bi bi-exclamation-triangle"></i> Alerta de Ruido</h4>\n                            <p>El nivel de ruido (${t} dB) ha superado el umbral permitido.</p>\n                        `,document.body.appendChild(e),setTimeout((()=>{document.getElementById("alerta-ruido")&&document.getElementById("alerta-ruido").remove()}),5e3)}}}
+        async function guardarDispositivo(){const e=document.getElementById("dispositivoId").value,t=document.getElementById("nombreDispositivo").value,o=document.getElementById("tipoDispositivo").value,i=document.getElementById("ubicacionDispositivo").value,d=document.getElementById("numeroDispositivo").value,a=document.getElementById("activoDispositivo").checked;if(!t||!o||!i)return alert("Por favor, complete todos los campos obligatorios");if("casillero"===o&&!d)return alert("Por favor, ingrese un número para el casillero");try{const n={nombre:t,tipo:o,ubicacion:i,activo:a,estado:"mesa"===o?"libre":"casillero"===o?"libre":"activo"};if("casillero"===o){n.numero=d;const t=await fetch(DEVICES_URL);if(!t.ok)throw new Error(`Error HTTP: ${t.status}`);if((await t.json()).filter((t=>"casillero"===t.tipo&&t.numero===d)).filter((t=>t.id!==e)).length>0)return alert("Ya existe un casillero con ese número")}if(e){const o=await fetch(`${DEVICES_URL}/${e}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(n)});if(!o.ok)throw new Error(`Error HTTP: ${o.status}`);await fetch(LOGS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:e,tipo:"actualizacion",valor:`Dispositivo actualizado: ${t}`,timestamp:(new Date).toISOString()})})}else{const e=await fetch(DEVICES_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(n)});if(!e.ok)throw new Error(`Error HTTP: ${e.status}`);const o=await e.json();await fetch(LOGS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:o.id,tipo:"creacion",valor:`Dispositivo creado: ${t}`,timestamp:(new Date).toISOString()})})}bootstrap.Modal.getInstance(document.getElementById("modalDispositivo")).hide(),cargarDatosAdmin()}catch(e){console.error("Error al guardar dispositivo:",e),alert("Error al guardar el dispositivo: "+e.message)}}
+        async function editarDispositivo(e){try{const t=await fetch(`${DEVICES_URL}/${e}`);if(!t.ok)throw new Error(`Error HTTP: ${t.status}`);const o=await t.json();document.getElementById("dispositivoId").value=o.id,document.getElementById("nombreDispositivo").value=o.nombre,document.getElementById("tipoDispositivo").value=o.tipo,document.getElementById("ubicacionDispositivo").value=o.ubicacion,document.getElementById("numeroDispositivo").value=o.numero||"",document.getElementById("activoDispositivo").checked=o.activo,toggleNumeroCasilleroField(),modalDispositivoTitle.textContent="Editar Dispositivo",new bootstrap.Modal(document.getElementById("modalDispositivo")).show()}catch(e){console.error("Error al cargar dispositivo:",e),alert("Error al cargar el dispositivo")}}
+        async function eliminarDispositivo(e){if(confirm("¿Está seguro de que desea eliminar este dispositivo?"))try{const t=await fetch(`${DEVICES_URL}/${e}`,{method:"DELETE"});if(!t.ok)throw new Error(`Error HTTP: ${t.status}`);await fetch(LOGS_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId:e,tipo:"eliminacion",valor:"Dispositivo eliminado",timestamp:(new Date).toISOString()})}),cargarDatosAdmin()}catch(e){console.error("Error al eliminar dispositivo:",e),alert("Error al eliminar el dispositivo")}}
+        window.editarDispositivo=editarDispositivo,window.eliminarDispositivo=eliminarDispositivo,window.abrirCasillero=abrirCasillero,window.liberarCasillero=liberarCasillero,window.nuevoDispositivo=nuevoDispositivo;
+    </script>
+
+     <script src="simulador.js"></script>
+</body>
+</html>
